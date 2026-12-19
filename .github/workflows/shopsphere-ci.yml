@@ -1,0 +1,42 @@
+
+name: ShopSphere CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "applications/shopsphere/backend/**"
+      - ".github/workflows/shopsphere-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "applications/shopsphere/backend/**"
+      - ".github/workflows/shopsphere-ci.yml"
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: applications/shopsphere/backend
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: applications/shopsphere/backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Build Docker image
+        run: docker build -t shopsphere-backend:${{ github.sha }} .
