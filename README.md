@@ -1,4 +1,4 @@
-@"
+
 # CloudForge Enterprise
 
 A production-style DevOps platform built using:
