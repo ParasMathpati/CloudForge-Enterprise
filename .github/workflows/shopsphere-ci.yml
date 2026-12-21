@@ -13,8 +13,11 @@ on:
       - "applications/shopsphere/backend/**"
       - ".github/workflows/shopsphere-ci.yml"
 
+permissions:
+  contents: read
+
 jobs:
-  test-and-build:
+  test-build-scan:
     runs-on: ubuntu-latest
 
     defaults:
@@ -40,3 +43,14 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t shopsphere-backend:${{ github.sha }} .
+
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: shopsphere-backend:${{ github.sha }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+
