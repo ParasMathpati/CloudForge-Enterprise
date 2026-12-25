@@ -13,6 +13,7 @@ describe("ShopSphere API Integration Tests", () => {
                 name VARCHAR(255) NOT NULL,
                 price NUMERIC(10, 2) NOT NULL CHECK (price > 0),
                 category VARCHAR(100) NOT NULL,
+description TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
