@@ -8,14 +8,15 @@ const formatProduct = (row) => ({
     id: row.id,
     name: row.name,
     price: Number(row.price),
-    category: row.category
+    category: row.category,
+    description: row.description
 });
 
 // Get all products
 router.get("/", async (req, res) => {
     try {
         const result = await pool.query(
-            "SELECT id, name, price, category FROM products ORDER BY id"
+            "SELECT id, name, price, category, description FROM products ORDER BY id"
         );
 
         res.json(result.rows.map(formatProduct));
@@ -35,7 +36,7 @@ router.get("/:id", async (req, res) => {
         }
 
         const result = await pool.query(
-            "SELECT id, name, price, category FROM products WHERE id = $1",
+            "SELECT id, name, price, category, description FROM products WHERE id = $1",
             [id]
         );
 
@@ -53,7 +54,7 @@ router.get("/:id", async (req, res) => {
 // Add product
 router.post("/", async (req, res) => {
     try {
-        const { name, price, category } = req.body;
+        const { name, price, category, description } = req.body;
 
         if (
             typeof name !== "string" || !name.trim() ||
@@ -66,10 +67,10 @@ router.post("/", async (req, res) => {
         }
 
         const result = await pool.query(
-            `INSERT INTO products (name, price, category)
-             VALUES ($1, $2, $3)
-             RETURNING id, name, price, category`,
-            [name.trim(), price, category.trim()]
+            `INSERT INTO products (name, price, category, description)
+ VALUES ($1, $2, $3, $4)
+ RETURNING id, name, price, category, description`,
+[name.trim(), price, category.trim(), description || null]
         );
 
         res.status(201).json(formatProduct(result.rows[0]));
@@ -88,7 +89,7 @@ router.put("/:id", async (req, res) => {
             return res.status(404).json({ error: "Product not found" });
         }
 
-        const { name, price, category } = req.body;
+        const { name, price, category, description } = req.body;
 
         if (name !== undefined && (typeof name !== "string" || !name.trim())) {
             return res.status(400).json({ error: "Name must be a non-empty string" });
@@ -105,24 +106,31 @@ router.put("/:id", async (req, res) => {
             return res.status(400).json({ error: "Category must be a non-empty string" });
         }
 
-        if (name === undefined && price === undefined && category === undefined) {
-            return res.status(400).json({ error: "At least one field is required to update" });
-        }
+        if (
+    name === undefined &&
+    price === undefined &&
+    category === undefined &&
+    description === undefined
+) {
+    return res.status(400).json({ error: "At least one field is required to update" });
+}
 
         const result = await pool.query(
             `UPDATE products
-             SET name = COALESCE($1, name),
-                 price = COALESCE($2, price),
-                 category = COALESCE($3, category),
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $4
-             RETURNING id, name, price, category`,
-            [
-                name === undefined ? null : name.trim(),
-                price === undefined ? null : price,
-                category === undefined ? null : category.trim(),
-                id
-            ]
+ SET name = COALESCE($1, name),
+     price = COALESCE($2, price),
+     category = COALESCE($3, category),
+     description = COALESCE($4, description),
+     updated_at = CURRENT_TIMESTAMP
+ WHERE id = $5
+ RETURNING id, name, price, category, description`,
+[
+    name === undefined ? null : name.trim(),
+    price === undefined ? null : price,
+    category === undefined ? null : category.trim(),
+    description === undefined ? null : description,
+    id
+]
         );
 
         if (result.rows.length === 0) {
@@ -147,8 +155,8 @@ router.delete("/:id", async (req, res) => {
 
         const result = await pool.query(
             `DELETE FROM products
-             WHERE id = $1
-             RETURNING id, name, price, category`,
+ WHERE id = $1
+ RETURNING id, name, price, category, description`,
             [id]
         );
 
