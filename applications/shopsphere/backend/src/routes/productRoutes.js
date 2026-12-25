@@ -56,11 +56,14 @@ router.post("/", async (req, res) => {
     try {
         const { name, price, category, description } = req.body;
 
-        if (
-            typeof name !== "string" || !name.trim() ||
-            typeof price !== "number" || !Number.isFinite(price) || price <= 0 ||
-            typeof category !== "string" || !category.trim()
-        ) {
+if (
+    typeof name !== "string" || !name.trim() ||
+    typeof price !== "number" || !Number.isFinite(price) || price <= 0 ||
+    typeof category !== "string" || !category.trim() ||
+    (description !== undefined &&
+        description !== null &&
+        typeof description !== "string")
+) {
             return res.status(400).json({
                 error: "Valid name, positive numeric price and category are required"
             });
@@ -100,12 +103,21 @@ router.put("/:id", async (req, res) => {
             (typeof price !== "number" || !Number.isFinite(price) || price <= 0)
         ) {
             return res.status(400).json({ error: "Price must be a positive number" });
-        }
+}
 
         if (category !== undefined && (typeof category !== "string" || !category.trim())) {
             return res.status(400).json({ error: "Category must be a non-empty string" });
         }
 
+if (
+    description !== undefined &&
+    description !== null &&
+    typeof description !== "string"
+) {
+    return res.status(400).json({
+        error: "Description must be a string or null"
+    });
+}
         if (
     name === undefined &&
     price === undefined &&

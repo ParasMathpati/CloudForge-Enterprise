@@ -114,4 +114,31 @@ description TEXT,
 
         expect(response.statusCode).toBe(400);
     });
+test("POST should reject invalid product description", async () => {
+    const response = await request(app)
+        .post("/api/products")
+        .send({
+            name: "Test Product",
+            price: 1000,
+            category: "Electronics",
+            description: 123
+        });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.error).toBe(
+        "Valid name, positive numeric price and category are required"
+    );
+});
+test("PUT should reject invalid product description", async () => {
+    const response = await request(app)
+        .put(`/api/products/${createdProductId}`)
+        .send({
+            description: 123
+        });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.error).toBe(
+        "Description must be a string or null"
+    );
+});
 });
